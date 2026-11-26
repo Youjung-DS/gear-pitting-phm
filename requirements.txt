@@ -1,0 +1,14 @@
+numpy
+pandas
+pyarrow
+h5py
+scipy
+scikit-learn
+scikit-image
+opencv-python-headless
+pillow
+matplotlib
+tqdm
+pyyaml
+jupyter
+ipykernel

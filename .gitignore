@@ -1,0 +1,27 @@
+# Commit code only (Python, notebooks, package config). Everything the code generates stays local.
+
+# Python build / cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+
+# reports/: generated output (figures, tables, submission files), kept local
+reports/
+
+# documents, images and data anywhere else in the repo
+*.docx
+*.pptx
+*.xlsx
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.csv
+*.parquet
+*.npz
+*.npy
+*.pt
+*.hdf5
+*.zip

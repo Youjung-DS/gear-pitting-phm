@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gearphm"
+version = "0.1.0"
+description = "Gear tooth surface-damage PHM: data pipeline, health indicators, and edge-deployable models (PHM Data Challenge US 2026)"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy", "pandas", "pyarrow", "h5py", "scipy", "scikit-learn", "scikit-image",
+  "opencv-python-headless", "pillow", "matplotlib", "tqdm", "pyyaml",
+]
+
+[project.optional-dependencies]
+unet = ["torch"]                             # scripts/07_segmentation_baseline.py, gearphm/vision/segment.py
+notebooks = ["jupyter", "ipykernel"]
+
+[tool.setuptools]
+packages = ["gearphm", "gearphm.vision"]
