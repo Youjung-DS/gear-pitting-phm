@@ -130,3 +130,25 @@ def engineer(minutes: pd.DataFrame, channels=CHANNELS, min_steady: int = MIN_STE
         new[f"{c}__rmax"] = med.groupby(raw.exp).cummax()
     cols = [f"{c}__{k}" for c in channels for k in STATS]
     return pd.concat([out, pd.DataFrame(new, index=raw.index)[cols]], axis=1).reset_index(drop=True)
+
+
+def own_history_rise(table: pd.DataFrame, feature: str, floor: float, min_runs: int = 3) -> np.ndarray:
+    """Rise of a feature against the gear's OWN earlier runs: (value - median of the earlier runs) /
+    spread of the earlier runs (IQR-based SD, at least `floor`). 0 while fewer than `min_runs` earlier
+    runs exist. Uses only runs before the current one, so it can be computed while the gear is running.
+    `table` must be sorted by exp, run; the result is in the same order."""
+    out = []
+    for _, g in table.groupby("exp", sort=False):
+        x = g[feature].values.astype(float); z = np.zeros(len(x))
+        for i in range(min_runs, len(x)):
+            h = x[:i]
+            z[i] = (x[i] - np.median(h)) / max((np.quantile(h, 0.75) - np.quantile(h, 0.25)) / 1.349, floor)
+        out.append(z)
+    return np.concatenate(out)
+
+
+def rise_floor(train: pd.DataFrame, feature: str) -> float:
+    """Typical run-to-run spread of a feature inside a training gear (last run left out): the lower
+    limit of the spread in `own_history_rise`, so that a very quiet gear does not turn noise into a rise."""
+    sd = [(g[feature].iloc[:-1].quantile(0.75) - g[feature].iloc[:-1].quantile(0.25)) / 1.349 for _, g in train.groupby("exp", sort=False)]
+    return float(max(np.median(sd), 1e-6))

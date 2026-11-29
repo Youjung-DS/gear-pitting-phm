@@ -3,7 +3,9 @@
 Three ideas, each usable inside a cross-validation fold through `models.cv_predict(fit_predict=...)`:
 
   spall stage   a detector decides whether a run shows a spall; if so the prediction switches from the
-                regular regressor to a separate spall level (mean label of the training spall runs)
+                regular regressor to a separate spall level (mean label of the training spall runs);
+                `SpallDetector.jump_size` measures how far beyond the thresholds a run is, for a spall
+                level that grows with the size of the sensor jump (scripts/27)
   weighting     spall runs count `weight` times in the training loss (tree models), or the regressor
                 is trained on the log of the label
   blending      the mean of two regressors, one of which can predict beyond the training range
@@ -45,7 +47,7 @@ def separation(train: pd.DataFrame, pool, label=LABEL, cut=None) -> pd.DataFrame
             continue
         s = 1.0 if np.median(x[sp]) >= np.median(x[~sp]) else -1.0
         z = s * x; gap = z[sp].min() - z[~sp].max()
-        rows.append({"feature": f, "sign": s, "threshold": z[~sp].max() + gap / 2, "score": gap / np.std(z[~sp])})
+        rows.append({"feature": f, "sign": s, "threshold": z[~sp].max() + gap / 2, "score": gap / np.std(z[~sp]), "sd": np.std(z[~sp])})
     return pd.DataFrame(rows).sort_values("score", ascending=False).reset_index(drop=True)
 
 
@@ -64,6 +66,17 @@ class SpallDetector:
     def proba(self, test: pd.DataFrame) -> np.ndarray:
         votes = [(r.sign * test[r.feature].values.astype(float)) > r.threshold for r in self.table.itertuples()]
         return np.mean(votes, axis=0)
+
+    def exceedance(self, test: pd.DataFrame) -> np.ndarray:
+        """How far each run is beyond the thresholds: mean over the detector features of
+        (value - threshold) / SD of the non-spall training runs. Negative = below the thresholds."""
+        e = [(r.sign * test[r.feature].values.astype(float) - r.threshold) / r.sd for r in self.table.itertuples()]
+        return np.mean(e, axis=0)
+
+    def jump_size(self, test: pd.DataFrame) -> np.ndarray:
+        """Size of the sensor jump on a log scale: log(1 + exceedance), 0 for runs below the thresholds.
+        The log keeps a jump of 30 SD (far outside the training gears) from growing without limit."""
+        return np.log1p(np.maximum(self.exceedance(test), 0.0))
 
 
 def _fit_regressor(model, train, feats, label, weight=None, log=False, cut=None):
