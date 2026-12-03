@@ -24,6 +24,8 @@ STEPS = [
     ("25_feature_sets.py",          "all features against selected feature sets"),
     ("26_calibrated_submissions.py", "Methods 1 and 2 on the organisers' scale"),
     ("27_method3_jump_size.py",     "Method 3: spall level grows with the size of the sensor jump"),
+    ("28_method4_second_spall_rule.py", "Method 4: a second rule for a failure run that the detector misses"),
+    ("32_method5_last_run_rule.py", "Method 5: the last run of a gear gets at least a failure level"),
 ]
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -34,7 +36,7 @@ args = ap.parse_args()
 here = Path(__file__).resolve().parent
 todo = [(s, what) for s, what in STEPS if int(s[:2]) >= args.start]
 for s, what in todo:
-    print(f"{s:30s} {what}")
+    print(f"{s:34s} {what}")
 if args.list:
     sys.exit(0)
 for s, what in todo:
