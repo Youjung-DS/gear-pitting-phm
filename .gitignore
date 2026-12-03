@@ -10,6 +10,10 @@ __pycache__/
 # reports/: generated output (figures, tables, submission files), kept local
 reports/
 
+# exported models (written by scripts 29 and 31) and editor settings, kept local
+deployment/models/
+.vscode/
+
 # documents, images and data anywhere else in the repo
 *.docx
 *.pptx
